@@ -16,7 +16,7 @@ Auth.require();
   let current = saved.cat || '';
   const when = v => new Date(v).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' });
   const run = (fn, done) => {
-    try { fn(); show(); msg.className = 'ok'; msg.textContent = done; } catch (e) { msg.className = ''; msg.textContent = e.message; }
+    try { fn(); show(); msg.className = 'ok'; msg.textContent = done; return true; } catch (e) { msg.className = ''; msg.textContent = e.message; return false; }
   };
 
   function refill(select, first, pairs) {
@@ -24,6 +24,32 @@ Auth.require();
     select.replaceChildren(new Option(first, ''), ...pairs.map(([t, v]) => new Option(t, v)));
     select.value = value;
     if (select.selectedIndex < 0) select.value = '';
+  }
+
+  function row(p, categories, marks) {
+    const id = encodeURIComponent(p.id);
+    const special = ['activity', 'success'].includes(p.category);
+    const view = special ? '../' + p.category + '/detail.html?id=' : '../detail.html?cat=' + encodeURIComponent(p.category) + '&id=';
+    const name = (categories.find(c => c.slug === p.category) || {}).name || p.category;
+    const button = (text, onclick, className = '') => h('button', { type: 'button', textContent: text, onclick, className });
+    const cell = (className, ...kids) => h('td', { className }, ...kids);
+    const check = h('input', { type: 'checkbox', checked: selected.has(p.id), ariaLabel: p.title + 'を選択', onchange: e => { e.target.checked ? selected.add(p.id) : selected.delete(p.id); marks(); } });
+    const menu = h('details', { className: 'menu' });
+    menu.setAttribute('name', 'rowmenu');
+    menu.append(
+      h('summary', { textContent: '︙', ariaLabel: p.title + 'のその他の操作' }),
+      h('div', {},
+        button('表示する', () => { menu.open = false; open(view + id, '_blank'); }),
+        button('複製する', () => run(() => DB.savePost({ ...p, id: undefined, title: p.title + '（コピー）' }), '複製しました。公開ページにも表示されます')),
+        button('削除する', () => remove([p]), 'danger')));
+    return h('tr', { className: p.id === justSaved ? 'saved' : '' },
+      cell('c-check', check),
+      cell('c-img', p.thumbnail ? h('img', { className: 'thumb', src: DB.assetUrl(p.thumbnail), alt: '' }) : h('div', { className: 'thumb', textContent: '画像なし' })),
+      cell('c-title', h('a', { className: 'title', href: 'edit.html?id=' + id, textContent: p.title })),
+      cell('c-cat', h('span', { className: 'badge ' + (p.category === 'success' ? 'success' : ''), textContent: name })),
+      cell('c-year', p.year + '年'),
+      cell('c-date', when(p.updatedAt || p.createdAt)),
+      cell('c-act', h('div', { className: 'actions' }, button('編集する', () => location.href = 'edit.html?id=' + id, 'primary'), menu)));
   }
 
   function show() {
@@ -60,24 +86,7 @@ Auth.require();
     all.onchange = () => { shown.forEach(p => all.checked ? selected.add(p.id) : selected.delete(p.id)); show(); };
     bulkdel.onclick = () => { if (confirm(selected.size + '件の記事を削除しますか？')) remove(found.filter(p => selected.has(p.id))); };
     marks();
-    items.replaceChildren(...shown.map(p => {
-      const check = h('input', { type: 'checkbox', checked: selected.has(p.id), ariaLabel: p.title + 'を選択', onchange: e => { e.target.checked ? selected.add(p.id) : selected.delete(p.id); marks(); } });
-      const name = (data.categories.find(c => c.slug === p.category) || {}).name || p.category;
-      const view = ['activity', 'success'].includes(p.category)
-        ? '../' + p.category + '/detail.html?id=' : '../detail.html?cat=' + encodeURIComponent(p.category) + '&id=';
-      const button = (text, onclick, className = '') => h('button', { type: 'button', textContent: text, onclick, className });
-      return h('li', { className: p.id === justSaved ? 'saved' : '' }, check,
-        p.thumbnail ? h('img', { className: 'thumb', src: DB.assetUrl(p.thumbnail), alt: '' }) : h('div', { className: 'thumb', textContent: '画像なし' }),
-        h('div', {},
-          h('a', { className: 'title', href: 'edit.html?id=' + encodeURIComponent(p.id), textContent: p.title }),
-          h('div', { className: 'meta' }, h('span', { className: 'badge ' + (p.category === 'success' ? 'success' : ''), textContent: name }), p.year + '年'),
-          h('div', { className: 'meta', textContent: 'ID ' + p.id + '　作成 ' + when(p.createdAt) + (p.updatedAt && p.updatedAt !== p.createdAt ? '　更新 ' + when(p.updatedAt) : '') })),
-        h('div', { className: 'actions' },
-          button('編集する', () => location.href = 'edit.html?id=' + encodeURIComponent(p.id), 'primary'),
-          button('表示する', () => open(view + encodeURIComponent(p.id), '_blank')),
-          button('複製する', () => run(() => DB.savePost({ ...p, id: undefined, title: p.title + '（コピー）' }), '複製しました。公開ページにも表示されます'), 'quiet'),
-          button('削除する', () => remove([p]), 'quiet danger')));
-    }));
+    items.replaceChildren(...shown.map(p => row(p, data.categories, marks)));
     count.textContent = data.posts.length
       ? '全' + data.posts.length + '件中 ' + found.length + '件が該当' + (found.length ? '' : '。条件を変えてください')
       : '記事はまだありません。「新規作成」から追加してください';
@@ -85,13 +94,19 @@ Auth.require();
   }
 
   function remove(posts) {
+    if (!run(() => posts.forEach(p => DB.deletePost(p.id)), posts.length + '件削除しました')) return;
     removed = posts;
-    run(() => posts.forEach(p => DB.deletePost(p.id)), posts.length + '件削除しました');
     undo.hidden = false;
   }
-  undo.onclick = () => { run(() => DB.restorePosts(removed), '元に戻しました'); undo.hidden = true; };
+  undo.onclick = () => { if (run(() => DB.restorePosts(removed), '元に戻しました')) undo.hidden = true; };
+  msgclose.onclick = () => { msg.textContent = ''; undo.hidden = true; };
+  addEventListener('click', e => items.querySelectorAll('.menu[open]').forEach(m => { if (!m.contains(e.target)) m.open = false; }));
+  addEventListener('keydown', e => {
+    const m = e.key === 'Escape' && items.querySelector('.menu[open]');
+    if (m) { m.open = false; m.querySelector('summary').focus(); }
+  });
   const remember = () => sessionStorage.setItem('blog-list-filter', JSON.stringify({ cat: current, word: word.value, year: year.value, sort: sort.value }));
-  const filter = () => { limit = PER; msg.textContent = ''; show(); remember(); };
+  const filter = () => { limit = PER; if (undo.hidden) msg.textContent = ''; show(); remember(); };
   word.oninput = year.onchange = sort.onchange = filter;
   more.onclick = () => { limit += PER; show(); };
   exp.onclick = () => DB.exportJson();
@@ -100,7 +115,7 @@ Auth.require();
     file.value = '';
     if (!f || !confirm('今の記事をすべて置き換えますか？')) return;
     const text = await f.text();
-    run(() => DB.importJson(text), '読み込みました');
+    if (run(() => DB.importJson(text), '読み込みました')) undo.hidden = true;
   };
   delcat.onclick = () => {
     if (delsel.value && confirm('このカテゴリーを削除しますか？')) run(() => DB.removeCategory(delsel.value), 'カテゴリーを削除しました');
@@ -111,9 +126,9 @@ Auth.require();
   year.value = saved.year || '';
   show();
   if (justSaved) {
-    const row = items.querySelector('.saved');
+    const saved = items.querySelector('.saved');
     msg.className = 'ok';
-    msg.textContent = row ? '保存しました' : '保存しました。今の絞り込み条件では、この記事は表示されていません';
-    if (row) row.scrollIntoView({ block: 'nearest' });
+    msg.textContent = saved ? '保存しました' : '保存しました。今の絞り込み条件では、この記事は表示されていません';
+    if (saved) saved.scrollIntoView({ block: 'nearest' });
   }
 })();
