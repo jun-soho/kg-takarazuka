@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>記事一覧</title>
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="list.css">
+</head>
+<body class="wide">
+<header>
+  <h1>記事一覧</h1>
+  <button class="primary" onclick="location.href='entry.html'">新規作成</button>
+  <button onclick="Auth.logout()">ログアウトする</button>
+</header>
+<nav id="tabs" aria-label="カテゴリー"></nav>
+<div class="filters">
+  <label>タイトルで検索<input type="search" id="word"></label>
+  <label>年別<select id="year"></select></label>
+  <label>並び順<select id="sort">
+    <option value="new">新しい順</option>
+    <option value="old">古い順</option>
+    <option value="updated">更新が新しい順</option>
+    <option value="title">タイトル順</option>
+  </select></label>
+</div>
+<div class="bulk">
+  <label><input type="checkbox" id="all">すべて選択</label>
+  <span id="count"></span>
+  <button id="bulkdel" class="danger"></button>
+</div>
+<p><span id="msg" role="alert"></span> <button id="undo" hidden>削除を取り消す</button></p>
+<ul id="items"></ul>
+<button id="more">さらに表示する</button>
+<details>
+  <summary>データとカテゴリーの管理</summary>
+  <button id="exp">db.jsonを書き出す</button>
+  <label>db.jsonを読み込む（今の記事は置き換わります）<input type="file" id="file" accept=".json"></label>
+  <label>削除するカテゴリー（記事がない追加分のみ）<select id="delsel"></select></label>
+  <button id="delcat" class="danger">カテゴリーを削除する</button>
+</details>
+<script src="js/auth.js"></script>
+<script src="js/db.js"></script>
+<script src="js/list.js"></script>
+</body>
+</html>
