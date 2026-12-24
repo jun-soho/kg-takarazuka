@@ -1,0 +1,13 @@
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;max-width:52rem;margin:0 auto;padding:1.5rem 1rem;color:#1d2a3a;background:#fff;line-height:1.8}
+h1{font-size:1.5rem;border-bottom:3px solid #1f6f5c;padding-bottom:.4rem}
+a{color:#1f6f5c}
+img{max-width:100%;height:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1.5rem;padding:0;list-style:none}
+.cards img,.noimage{width:100%;aspect-ratio:4/3;object-fit:cover;background:#e5eeeb;display:grid;place-items:center}
+p{white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:1rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+td{border:1px solid #9bb;padding:.4rem .6rem}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.pager{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 1rem}
