@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画像一覧</title>
+<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="wp.css">
+</head>
+<body class="wide">
+<h1>画像一覧</h1>
+<form id="upload" class="panel tools">
+  <select id="target" aria-label="保存先" required></select>
+  <input type="file" id="files" accept="image/jpeg,image/png,image/gif,image/webp" multiple required aria-label="画像ファイル">
+  <button class="primary" id="send">アップロード</button>
+</form>
+<div class="tools"><select id="folder" aria-label="フォルダ"></select><span id="count"></span></div>
+<p id="msg" role="alert"></p>
+<ul id="media" class="media"></ul>
+<dialog id="zoom"><button type="button" onclick="zoom.close()">閉じる</button><img id="big" alt=""></dialog>
+<script src="js/auth.js"></script>
+<script src="js/db.js"></script>
+<script src="js/media.js"></script>
+<script src="js/layout.js"></script>
+</body>
+</html>
