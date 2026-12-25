@@ -1,0 +1,150 @@
+Auth.require();
+(() => {
+  const h = (tag, props = {}, ...kids) => {
+    const el = Object.assign(document.createElement(tag), props);
+    el.append(...kids);
+    return el;
+  };
+  const button = (text, onclick) => h('button', { type: 'button', textContent: text, onclick });
+  const label = (text, el) => h('label', {}, text, el);
+  const fail = e => { msg.textContent = e.message; };
+  let dirty = false;
+
+  const id = new URLSearchParams(location.search).get('id');
+  const isEdit = document.body.dataset.mode === 'edit';
+  const found = isEdit && DB.load().posts.find(p => p.id === id);
+  if (isEdit && !found) { fail(new Error('記事が見つかりません。一覧から選び直してください')); return; }
+  const post = found || { title: '', category: '', year: new Date().getFullYear(), thumbnail: '', blocks: [] };
+
+  function imageField(text, obj, key) {
+    const img = h('img', { className: 'preview', alt: '' });
+    const input = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/gif,image/webp' });
+    const remove = button('画像を外す', () => { obj[key] = ''; input.value = ''; dirty = true; show(); });
+    const show = () => { img.hidden = remove.hidden = !obj[key]; if (obj[key]) img.src = DB.assetUrl(obj[key]); };
+    input.onchange = async () => {
+      if (!input.files[0]) return;
+      try { obj[key] = await DB.readImage(input.files[0]); dirty = true; show(); } catch (e) { fail(e); }
+    };
+    show();
+    return h('div', {}, label(text, input), img, remove);
+  }
+  const area = (text, value, set) => label(text, h('textarea', { rows: 4, value, oninput: e => set(e.target.value) }));
+
+  const names = { text: 'テキスト', list: 'リスト', grid: 'グリッド', table: 'テーブル', image: '画像' };
+  const create = {
+    text: () => ({ type: 'text', text: '' }),
+    list: () => ({ type: 'list', items: [] }),
+    grid: () => ({ type: 'grid', columns: 2, cells: [{ text: '', image: '' }, { text: '', image: '' }] }),
+    table: () => ({ type: 'table', rows: [['', ''], ['', '']] }),
+    image: () => ({ type: 'image', src: '', alt: '' })
+  };
+  const fields = {
+    text: b => [area('本文', b.text, v => b.text = v)],
+    list: b => [area('1行に1項目', b.items.join('\n'), v => b.items = v.split('\n'))],
+    image: b => [imageField('画像ファイル', b, 'src'), label('画像の説明', h('input', { value: b.alt, oninput: e => b.alt = e.target.value }))],
+    grid: b => {
+      const cols = h('select', { onchange: e => b.columns = Number(e.target.value) }, new Option('2列', 2), new Option('3列', 3));
+      cols.value = b.columns;
+      return [label('列数', cols),
+        ...b.cells.map((c, i) => h('fieldset', {}, h('legend', { textContent: 'マス ' + (i + 1) }),
+          area('本文', c.text, v => c.text = v), imageField('画像', c, 'image'),
+          button('このマスを削除する', () => { b.cells.splice(i, 1); changed(); }))),
+        button('マスを追加する', () => { b.cells.push({ text: '', image: '' }); changed(); })];
+    },
+    table: b => [
+      h('div', { className: 'scroll' }, h('table', {}, ...b.rows.map(row => h('tr', {},
+        ...row.map((v, i) => h('td', {}, h('input', { value: v, ariaLabel: 'セル', oninput: e => row[i] = e.target.value }))))))),
+      button('行を追加する', () => { b.rows.push(b.rows[0].map(() => '')); changed(); }),
+      button('列を追加する', () => { b.rows.forEach(r => r.push('')); changed(); }),
+      button('最後の行を削除する', () => { if (b.rows.length > 1) b.rows.pop(); changed(); }),
+      button('最後の列を削除する', () => { if (b.rows[0].length > 1) b.rows.forEach(r => r.pop()); changed(); })]
+  };
+
+  const blocks = h('div');
+  const move = (i, d) => {
+    const j = i + d;
+    if (j < 0 || j >= post.blocks.length) return;
+    [post.blocks[i], post.blocks[j]] = [post.blocks[j], post.blocks[i]];
+    changed();
+  };
+  function draw() {
+    blocks.replaceChildren(...post.blocks.map((b, i) => h('fieldset', {}, h('legend', { textContent: names[b.type] }),
+      ...fields[b.type](b),
+      h('div', {}, button('上へ', () => move(i, -1)), button('下へ', () => move(i, 1)),
+        button('複製する', () => { post.blocks.splice(i + 1, 0, structuredClone(b)); changed(); }),
+        h('button', { type: 'button', className: 'danger', textContent: 'ブロックを削除する', onclick: () => { if (confirm('このブロックを削除しますか？')) { post.blocks.splice(i, 1); changed(); } } })))));
+  }
+  function changed() { dirty = true; draw(); }
+
+  const title = h('input', { value: post.title });
+  const category = h('select');
+  const year = h('select');
+  function options(cat, y) {
+    category.replaceChildren(new Option('選んでください', ''), ...DB.load().categories.map(c => new Option(c.name, c.slug)));
+    category.value = cat;
+    year.replaceChildren(...DB.years().map(v => new Option(v + '年', v)));
+    year.value = y;
+  }
+  options(post.category, post.year);
+
+  const addCategory = button('カテゴリーを追加する', () => {
+    const name = prompt('カテゴリー名');
+    if (name === null) return;
+    const slug = prompt('フォルダ名（半角英数字とハイフン）');
+    if (slug === null) return;
+    try { DB.addCategory(slug.trim(), name); options(slug.trim(), year.value); } catch (e) { fail(e); }
+  });
+  const addYear = button('年を追加する', () => {
+    const y = prompt('追加する年（西暦）');
+    if (y === null) return;
+    try { DB.addYear(y); options(category.value, Number(y)); } catch (e) { fail(e); }
+  });
+  const save = button('保存する', async () => {
+    save.disabled = true;
+    msg.textContent = '';
+    try {
+      const input = { ...post, title: title.value, category: category.value, year: year.value,
+        blocks: post.blocks.map(b => b.type === 'list' ? { ...b, items: b.items.filter(s => s.trim()) } : b) };
+      const savedPost = DB.savePost(input);
+      post.id = savedPost.id; // やり直しても記事が重複しないようにする
+      if (ImageStore.has(savedPost)) {
+        if (ImageStore.supported()) {
+          try { await ImageStore.writeAll(savedPost); }
+          catch (e) { throw new Error('記事は保存しましたが、画像をファイルにできませんでした。もう一度「保存する」を押してください（' + (e.name === 'AbortError' ? 'フォルダが選ばれていません' : e.message) + '）'); }
+          DB.savePost(savedPost);
+        } else {
+          alert('このブラウザは assets/img/ への保存に対応していないため、画像はデータ内に保存しました。ChromeかEdgeで保存し直すとファイルになります');
+        }
+      }
+      sessionStorage.setItem('blog-saved', savedPost.id);
+      dirty = false;
+      location.href = 'list.html';
+    } catch (e) { fail(e); save.disabled = false; }
+  });
+
+  const dialog = h('dialog');
+  function preview() {
+    dialog.replaceChildren(button('プレビューを閉じる', () => dialog.close()),
+      h('h1', { textContent: title.value }),
+      post.thumbnail ? h('img', { src: DB.assetUrl(post.thumbnail), alt: '' }) : '', ...Render(post.blocks));
+    dialog.showModal();
+  }
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save.click(); }
+  });
+  const panel = (heading, ...kids) => h('section', { className: 'panel' }, h('h2', { textContent: heading }), ...kids);
+  app.append(
+    panel('基本情報',
+      label('タイトル（必須）', title),
+      h('div', { className: 'pair' },
+        h('div', {}, label('記事カテゴリー（必須）', category), addCategory),
+        h('div', {}, label('年別（必須）', year), addYear))),
+    panel('サムネイル', imageField('サムネイル画像', post, 'thumbnail')),
+    h('h2', { textContent: '記事エリア' }), blocks,
+    h('div', { className: 'panel adds' }, ...Object.keys(names).map(t => button('＋ ' + names[t] + 'を追加', () => { post.blocks.push(create[t]()); changed(); }))),
+    h('div', { className: 'savebar' }, button('プレビュー', preview), save), dialog);
+  save.className = 'primary';
+  app.addEventListener('input', () => dirty = true);
+  addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+  draw();
+})();
