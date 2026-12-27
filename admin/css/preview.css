@@ -1,1 +1,0 @@
-dialog{width:min(48rem,90vw)}dialog img{max-width:100%}dialog p{white-space:pre-wrap}.grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:1rem}dialog td{border:1px solid #9bb}@media(max-width:600px){.grid{grid-template-columns:1fr}}
