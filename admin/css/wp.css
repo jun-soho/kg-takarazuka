@@ -84,11 +84,7 @@ body.admin #app legend {
   color: #1d2327
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: 1rem
-}
+.head {}
 
 .head h1 {
   flex: none
