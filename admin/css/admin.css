@@ -1,0 +1,14 @@
+body{font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;max-width:26rem;margin:3rem auto;padding:0 1rem;color:#1d2a3a;background:#fff;line-height:1.7}
+h1{font-size:1.3rem;border-bottom:3px solid #1f6f5c;padding-bottom:.4rem}
+label{display:block;margin:.8rem 0}
+input{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.5rem}
+button{font:inherit;padding:.5rem 1rem;margin:.3rem .3rem 0 0;cursor:pointer}
+#msg{color:#a4231f}
+body.wide{max-width:46rem;margin-top:1.5rem}
+select,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.5rem}
+fieldset{border:1px solid #9bb;margin:1rem 0;padding:.5rem 1rem 1rem}
+img.preview{display:block;max-width:12rem;margin:.5rem 0}
+.scroll{overflow-x:auto}
+.scroll input{min-width:7rem}
+table{width:100%;border-collapse:collapse}
+td,th{border-bottom:1px solid #ccd;padding:.4rem;text-align:left}

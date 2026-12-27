@@ -1,0 +1,19 @@
+dialog img{max-width:100%}
+.preview-dialog{width:min(56rem,95vw);height:90vh;max-height:90vh;padding:.5rem;box-sizing:border-box}
+.preview-dialog[open]{display:flex;flex-direction:column;gap:.5rem}
+.preview-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.25rem}
+.preview-tools button{margin:0}
+.preview-dialog iframe{flex:1;min-height:0;width:100%;max-width:100%;margin:0 auto;border:1px solid #c3c4c7;background:#fff}
+body.admin #app .savebar{display:block}
+.main-actions{display:flex;gap:.5rem}
+.info{margin-top:.75rem;font-size:.85rem;overflow-wrap:anywhere}
+.info a{color:#2271b1}
+body.admin #app .savebar .delete{width:100%;margin-top:.75rem}
+body.admin #app .check input{display:inline;width:auto;margin-right:.4rem}
+body.admin #app .is-table:has(.check input:not(:checked)) .scroll tr:first-child input{background:#fff !important;font-weight:normal}
+@media(max-width:800px){
+  body.wide.admin{padding-bottom:6rem}
+  .main-actions{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:.6rem .6rem calc(.6rem + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #c3c4c7}
+  body.admin[data-mode=entry] .cols > aside > section:first-child{border:0;padding:0;margin:0;background:none}
+  body.admin[data-mode=entry] .cols > aside > section:first-child > h2{display:none}
+}

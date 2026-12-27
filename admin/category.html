@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カテゴリー</title>
+<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/wp.css">
+</head>
+<body class="wide" data-kind="category">
+<h1>カテゴリー</h1>
+<p id="msg" role="alert"></p>
+<div class="manage-cols">
+<form id="add">
+<label>カテゴリー名<input id="catname" required></label>
+<label>フォルダ名（半角英数字とハイフン）<input id="slug" required></label>
+<button class="primary">追加する</button>
+</form>
+<div class="box"><table><thead><tr><th>名前</th><th>フォルダ名</th><th>記事数</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<script src="js/auth.js"></script>
+<script src="js/db.js"></script>
+<script src="js/terms.js"></script>
+<script src="js/layout.js"></script>
+</body>
+</html>
