@@ -1,0 +1,92 @@
+.te-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem 1.25rem;
+    margin: .5rem 0
+}
+
+.te-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .25rem
+}
+
+.te-group>span {
+    font-weight: bold;
+    font-size: .85rem;
+    margin-right: .25rem
+}
+
+body.admin #app .te-group button {
+    margin: 0;
+    padding: .2rem .6rem;
+    font-size: .8rem
+}
+
+body.admin #app .te-group button[aria-pressed=true] {
+    background: #2271b1;
+    border-color: #2271b1;
+    color: #fff
+}
+
+body.admin #app .te-group label {
+    display: inline;
+    margin: 0;
+    font-size: .85rem
+}
+
+body.admin #app .te-group input,
+body.admin #app .te-group select {
+    display: inline;
+    width: auto;
+    padding: .2rem .4rem;
+    font-size: .85rem
+}
+
+body.admin #app .te-group .te-width {
+    width: 4.5rem
+}
+
+.te-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: .85rem;
+    color: #50575e
+}
+
+.te-status strong {
+    color: #8a5300
+}
+
+.te td {
+    padding: .15rem;
+    border: 1px solid #c3c4c7;
+    vertical-align: top;
+}
+
+body.admin #app .te textarea {
+    display: block;
+    width: 100%;
+    min-width: 7rem;
+    resize: none;
+    overflow: hidden;
+    line-height: 1.5;
+    padding: .3rem .4rem
+}
+
+body.admin #app .te td.head textarea {
+    background: #dbe9f4;
+    font-weight: bold
+}
+
+.te td.selected {
+    background: #dba617
+}
+
+.te-help {
+    font-size: .8rem;
+    color: #50575e;
+    margin: .4rem 0
+}

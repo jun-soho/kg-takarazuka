@@ -51,36 +51,36 @@
             ]
         },
         {
-            "id": "202612232039",
-            "createdAt": "2026-12-23T11:39:33.282Z",
-            "updatedAt": "2026-12-27T11:27:33.789Z",
+            "id": "202612272335",
+            "createdAt": "2026-12-27T14:35:38.243Z",
+            "updatedAt": "2026-12-27T14:40:18.490Z",
             "title": "タイトル002",
-            "category": "success",
-            "year": 2025,
+            "category": "activity",
+            "year": 2026,
             "thumbnail": "",
             "blocks": [
                 {
                     "type": "text",
-                    "text": "ああ"
+                    "text": "ああああ"
                 },
                 {
-                    "type": "grid",
-                    "columns": 3,
-                    "cells": [
-                        {
-                            "text": "",
-                            "image": "assets/img/activity/202612240024-82f8365d.webp",
-                            "alt": "あああ"
-                        },
-                        {
-                            "text": "",
-                            "image": "assets/img/activity/202612240024-82f8365d.webp"
-                        },
-                        {
-                            "text": "",
-                            "image": "assets/img/activity/202612240024-82f8365d.webp"
-                        }
-                    ]
+                    "type": "table",
+                    "rows": [
+                        [
+                            "ああああああ"
+                        ],
+                        [
+                            "ｑｑｑ"
+                        ]
+                    ],
+                    "merges": [],
+                    "align": [
+                        ""
+                    ],
+                    "widths": [
+                        0
+                    ],
+                    "header": true
                 }
             ]
         }

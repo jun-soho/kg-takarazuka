@@ -46,33 +46,16 @@ Auth.require();
       const cols = h('select', { onchange: e => b.columns = Number(e.target.value) }, new Option('2列', 2), new Option('3列', 3));
       cols.value = b.columns;
       return [label('列数', cols),
-        ...b.cells.map((c, i) => h('fieldset', {}, h('legend', { textContent: 'マス ' + (i + 1) }),
-          area('本文', c.text, v => c.text = v), imageField('画像', c, 'image'),
-          label('画像の説明', h('input', { value: c.alt || '', oninput: e => c.alt = e.target.value })),
-          button('このマスを削除する', () => {
-            if ((c.text || c.image) && !confirm('このマスを削除しますか？')) return;
-            b.cells.splice(i, 1); changed();
-          }))),
-        button('マスを追加する', () => { b.cells.push({ text: '', image: '' }); changed(); })];
+      ...b.cells.map((c, i) => h('fieldset', {}, h('legend', { textContent: 'マス ' + (i + 1) }),
+        area('本文', c.text, v => c.text = v), imageField('画像', c, 'image'),
+        label('画像の説明', h('input', { value: c.alt || '', oninput: e => c.alt = e.target.value })),
+        button('このマスを削除する', () => {
+          if ((c.text || c.image) && !confirm('このマスを削除しますか？')) return;
+          b.cells.splice(i, 1); changed();
+        }))),
+      button('マスを追加する', () => { b.cells.push({ text: '', image: '' }); changed(); })];
     },
-    table: b => [
-      h('div', { className: 'scroll' }, h('table', {}, ...b.rows.map(row => h('tr', {},
-        ...row.map((v, i) => h('td', {}, h('input', { value: v, ariaLabel: 'セル', oninput: e => row[i] = e.target.value }))))))),
-      button('行を追加する', () => { b.rows.push(b.rows[0].map(() => '')); changed(); }),
-      button('列を追加する', () => { b.rows.forEach(r => r.push('')); changed(); }),
-      button('最後の行を削除する', () => {
-        if (b.rows.length <= 1) return;
-        if (b.rows[b.rows.length - 1].some(v => v) && !confirm('最後の行を削除しますか？')) return;
-        b.rows.pop(); changed();
-      }),
-      button('最後の列を削除する', () => {
-        if (b.rows[0].length <= 1) return;
-        if (b.rows.some(r => r[r.length - 1]) && !confirm('最後の列を削除しますか？')) return;
-        b.rows.forEach(r => r.pop()); changed();
-      }),
-      h('label', { className: 'check' },
-        h('input', { type: 'checkbox', checked: b.header !== false, onchange: e => { b.header = e.target.checked; dirty = true; } }),
-        '1行目を見出しにする')]
+    table: b => [TableEditor(b, () => { dirty = true; })]
   };
 
   const blocks = h('div');
@@ -118,8 +101,10 @@ Auth.require();
     save.disabled = true;
     msg.textContent = '';
     try {
-      const input = { ...post, title: title.value, category: category.value, year: year.value,
-        blocks: cleanBlocks() };
+      const input = {
+        ...post, title: title.value, category: category.value, year: year.value,
+        blocks: cleanBlocks()
+      };
       const savedPost = DB.savePost(input);
       post.id = savedPost.id; // やり直しても記事が重複しないようにする
       post.updatedAt = savedPost.updatedAt; // 自分の保存を「別の画面の更新」と扱わないようにする
